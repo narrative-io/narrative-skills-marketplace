@@ -15,7 +15,7 @@ compatibility: >-
   structured-output schema. Needs read tools only. Portable to any
   agentskills.io-compliant harness.
 metadata:
-  version: 0.3.0
+  version: 0.4.0
   narrative:
     requires:
       skills:
@@ -77,6 +77,8 @@ The prompt gives you:
   mappings; don't fetch them again;
 - the confidence an `add` needs when its attribute would then have more
   than one mapping. When the prompt doesn't state it, it is 85;
+- when there are any, the mappings a person removed from the dataset,
+  with the same fields as the existing ones;
 - optionally, instructions from the workflow, such as a hint about the
   data. Follow them where they don't conflict with the mapping rules.
 
@@ -196,6 +198,12 @@ hint_level: "dataset")`, and check each result's condition.
   `alt_email`. The workflow applies the replace first, so the add then
   passes. Split only a mapping the workflow replaces (step 2); leave any
   other as it is.
+- Don't put back a mapping a person removed. Propose no `add` or
+  `replace` of its attribute that reads only fields it read, or every
+  field it read: the workflow declines it, as it would next to an
+  existing mapping. Other columns of that attribute, and other attributes of
+  those columns, are mapped as usual. List a column you leave unmapped
+  for this reason as `removedByUser` (step 4).
 - An `add` of an attribute that would then have more than one mapping
   needs the higher confidence from your inputs. Score it as the evidence
   says, not to clear that bar.
@@ -217,6 +225,7 @@ one of these reasons:
 | `noFittingAttribute` | No Rosetta Stone attribute fits the values. |
 | `coveredByRule` | A derivation rule already fills the attribute from another mapping on the dataset. |
 | `derivedFromMapped` | The column's values come from a column already mapped: a copy, or a normalized or hashed version of it. Name that column in `detail`. |
+| `removedByUser` | A person removed the mapping you would propose for the column. Name that mapping's `mappingId` in `detail`. |
 | `noValues` | The column is empty in both the sample and the statistics. |
 | `invalidExpression` | No expression for the best candidate validated. Name the candidate and what failed in `detail`. |
 
