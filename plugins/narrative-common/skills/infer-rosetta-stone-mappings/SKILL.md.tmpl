@@ -15,7 +15,7 @@ compatibility: >-
   structured-output schema. Needs read tools only. Portable to any
   agentskills.io-compliant harness.
 metadata:
-  version: 0.4.0
+  version: 0.4.1
   narrative:
     requires:
       skills:
@@ -131,10 +131,18 @@ place:
 
 When a different attribute fits the mapping's columns better, propose
 two things: a `remove` of the old mapping, and an `add` of the new one
-that carries the old mapping's id in `mappingId`. The workflow applies
-the `add` only when it applies the `remove`, so the dataset never ends
-up with both. Don't send a `replace` with a different attribute; the
-workflow declines it.
+that carries the old mapping's id in `mappingId`. Don't send a `replace`
+with a different attribute; the workflow declines it.
+
+The workflow judges the `remove` on its own: it is applied on its
+evidence, whether or not the `add` is. The `add` depends on the
+`remove`: it is written after it, and declined when the `remove` is, so
+the dataset never ends up with both. So propose the pair only when the
+old mapping is wrong for its columns, not merely second best: if the
+`add` is declined, the columns are left unmapped. When you're sure the
+old mapping is wrong but not of what the columns hold instead, still
+send the `remove`, with the `add` at the confidence you have or the
+columns in `unmapped`.
 
 The workflow applies a `replace` or a `remove` only to a mapping an
 inference run wrote and nobody has edited since. You can recognise one
@@ -277,7 +285,7 @@ shape:
   and `expression`. Leave the per-property confidence and reasoning out;
   the proposal's `confidence` is the lowest of them.
 - `add` carries `attributeId` and `mapping`, and `mappingId` when it
-  takes the place of an existing mapping you `remove`. `replace` carries
+  takes the place of an existing mapping you `remove` (step 2). `replace` carries
   `mappingId`, `attributeId`, `mapping` and `evidence`. `remove`
   carries `mappingId` and `evidence`.
 - The answer has no field for warnings. Put a warning the rules ask
