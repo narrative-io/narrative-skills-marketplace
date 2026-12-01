@@ -15,7 +15,7 @@ compatibility: >-
   structured-output schema. Needs read tools only. Portable to any
   agentskills.io-compliant harness.
 metadata:
-  version: 0.3.0
+  version: 0.4.1
   narrative:
     requires:
       skills:
@@ -75,6 +75,8 @@ The prompt gives you:
   mappings; don't fetch them again;
 - the confidence an `add` needs when its attribute would then have more
   than one mapping. When the prompt doesn't state it, it is 85;
+- when there are any, the mappings a person removed from the dataset,
+  with the same fields as the existing ones;
 - optionally, instructions from the workflow, such as a hint about the
   data. Follow them where they don't conflict with the mapping rules.
 
@@ -129,10 +131,18 @@ place:
 
 When a different attribute fits the mapping's columns better, propose
 two things: a `remove` of the old mapping, and an `add` of the new one
-that carries the old mapping's id in `mappingId`. The workflow applies
-the `add` only when it applies the `remove`, so the dataset never ends
-up with both. Don't send a `replace` with a different attribute; the
-workflow declines it.
+that carries the old mapping's id in `mappingId`. Don't send a `replace`
+with a different attribute; the workflow declines it.
+
+The workflow judges the `remove` on its own: it is applied on its
+evidence, whether or not the `add` is. The `add` depends on the
+`remove`: it is written after it, and declined when the `remove` is, so
+the dataset never ends up with both. So propose the pair only when the
+old mapping is wrong for its columns, not merely second best: if the
+`add` is declined, the columns are left unmapped. When you're sure the
+old mapping is wrong but not of what the columns hold instead, still
+send the `remove`, with the `add` at the confidence you have or the
+columns in `unmapped`.
 
 The workflow applies a `replace` or a `remove` only to a mapping an
 inference run wrote and nobody has edited since. You can recognise one
@@ -194,6 +204,12 @@ hint_level: "dataset")`, and check each result's condition.
   `alt_email`. The workflow applies the replace first, so the add then
   passes. Split only a mapping the workflow replaces (step 2); leave any
   other as it is.
+- Don't put back a mapping a person removed. Propose no `add` or
+  `replace` of its attribute that reads only fields it read, or every
+  field it read: the workflow declines it, as it would next to an
+  existing mapping. Other columns of that attribute, and other attributes of
+  those columns, are mapped as usual. List a column you leave unmapped
+  for this reason as `removedByUser` (step 4).
 - An `add` of an attribute that would then have more than one mapping
   needs the higher confidence from your inputs. Score it as the evidence
   says, not to clear that bar.
@@ -215,6 +231,7 @@ one of these reasons:
 | `noFittingAttribute` | No Rosetta Stone attribute fits the values. |
 | `coveredByRule` | A derivation rule already fills the attribute from another mapping on the dataset. |
 | `derivedFromMapped` | The column's values come from a column already mapped: a copy, or a normalized or hashed version of it. Name that column in `detail`. |
+| `removedByUser` | A person removed the mapping you would propose for the column. Name that mapping's `mappingId` in `detail`. |
 | `noValues` | The column is empty in both the sample and the statistics. |
 | `invalidExpression` | No expression for the best candidate validated. Name the candidate and what failed in `detail`. |
 
@@ -268,7 +285,7 @@ shape:
   and `expression`. Leave the per-property confidence and reasoning out;
   the proposal's `confidence` is the lowest of them.
 - `add` carries `attributeId` and `mapping`, and `mappingId` when it
-  takes the place of an existing mapping you `remove`. `replace` carries
+  takes the place of an existing mapping you `remove` (step 2). `replace` carries
   `mappingId`, `attributeId`, `mapping` and `evidence`. `remove`
   carries `mappingId` and `evidence`.
 - The answer has no field for warnings. Put a warning the rules ask
