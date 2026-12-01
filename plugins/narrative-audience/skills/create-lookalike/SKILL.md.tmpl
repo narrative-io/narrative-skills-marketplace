@@ -22,7 +22,7 @@ compatibility: >-
   present, and paced status checks when not. Portable to
   any agentskills.io-compliant harness via the documented fallbacks.
 metadata:
-  version: 0.1.4
+  version: 0.1.5
   narrative:
     args:
       - name: "--seed"
@@ -369,8 +369,7 @@ Show the user, in this order:
 2. The create-call parameters as a compact table: `data_plane_id`,
    `trigger_immediately`, output mode/value, include-seed,
    number of pipeline stages, identity-mapping task present or not.
-3. **Only if `--show-spec` or `--dry-run`**: the full YAML in a
-   fenced block.
+3. {{SNIPPET:workflow-spec-preview}}
 
 Surface caveats up front, not in a post-script — e.g. "feature
 `postal_code` has cardinality 9,400; weights for rare values are

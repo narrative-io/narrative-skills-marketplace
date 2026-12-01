@@ -22,7 +22,7 @@ compatibility: >-
   present, and paced status checks when not. Portable to
   any agentskills.io-compliant harness via the documented fallbacks.
 metadata:
-  version: 0.1.4
+  version: 0.1.5
   narrative:
     args:
       - name: "--seed"
@@ -446,8 +446,12 @@ Show the user, in this order:
 2. The create-call parameters as a compact table: `data_plane_id`,
    `trigger_immediately`, output mode/value, include-seed,
    number of pipeline stages, identity-mapping task present or not.
-3. **Only if `--show-spec` or `--dry-run`**: the full YAML in a
-   fenced block.
+3. **Only if `--show-spec` or `--dry-run` was passed**: the full
+rendered YAML in a fenced ```yaml block. Otherwise omit it —
+non-technical users find a wall of YAML counter-productive, and
+the plain-English summary plus parameters table is enough to make
+the approval decision. Mention in passing that they can re-run
+with `--show-spec` if they want to inspect the raw spec.
 
 Surface caveats up front, not in a post-script — e.g. "feature
 `postal_code` has cardinality 9,400; weights for rare values are
