@@ -22,7 +22,7 @@ compatibility: >-
   present, and paced status checks when not. Portable to any agentskills.io-compliant
   harness via the documented fallbacks.
 metadata:
-  version: 0.3.8
+  version: 0.3.9
   narrative:
     args:
       - name: "--dataset"
@@ -413,11 +413,11 @@ Show the user, in this order:
    | `tags` | `["rosetta-stone", "apply-mappings"]` |
 
 3. **Only if `--show-spec` or `--dry-run` was passed**: the full
-   rendered YAML in a fenced ```yaml block. Otherwise omit it —
-   non-technical users find a wall of YAML counter-productive, and
-   the plain-English summary plus parameters table is enough to make
-   the approval decision. Mention in passing that they can re-run
-   with `--show-spec` if they want to see the spec.
+rendered YAML in a fenced ```yaml block. Otherwise omit it —
+non-technical users find a wall of YAML counter-productive, and
+the plain-English summary plus parameters table is enough to make
+the approval decision. Mention in passing that they can re-run
+with `--show-spec` if they want to inspect the raw spec.
 
 Surface caveats up front, not in a post-script:
 
