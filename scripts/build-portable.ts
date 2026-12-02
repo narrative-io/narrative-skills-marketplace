@@ -28,6 +28,7 @@
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
+import { isOptOut } from './gen-skill-docs';
 import { listSkills } from './read-skills';
 
 const ROOT = resolve(import.meta.dir, '..');
@@ -54,9 +55,12 @@ for (const skill of listSkills(ROOT)) {
   }
   seenNames.add(skill.dir);
 
+  // Drop build-time templates (their rendered sibling is already on disk),
+  // but keep no-render templates: those are the shipped file, read by the
+  // agent at runtime.
   cpSync(src, target, {
     recursive: true,
-    filter: (s) => !s.endsWith('.tmpl'),
+    filter: (s) => !s.endsWith('.tmpl') || isOptOut(readFileSync(s, 'utf-8')),
   });
 
   skillCount++;
