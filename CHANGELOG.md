@@ -14,6 +14,22 @@ the two views are deliberately redundant.
 
 <!-- RELEASES BELOW -->
 
+## [2026.12.0] - 2026-12-08
+
+### ✨ Features
+
+- **infer-rosetta-stone-mappings:** leave a mapping a person removed unmapped (#173) (745b757)
+- **infer-rosetta-stone-mappings:** map one attribute from several columns (#172) (66c52f6)
+
+### 🐛 Bug Fixes
+
+- **rosetta-stone-mapping-rules:** drop tools and answer fields an inference run doesn't have (#170) (74d707b)
+
+### 🧹 Maintenance
+
+- **skills:** match the MCP server's renamed and removed tools (#178) (dc6a104)
+
+
 ## [2026.11.0] - 2026-11-19
 
 ### ✨ Features
