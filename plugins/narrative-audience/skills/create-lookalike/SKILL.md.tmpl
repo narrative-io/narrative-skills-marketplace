@@ -5,7 +5,7 @@ description: |
   population dataset. Classifies Rosetta Stone attributes, generates
   the same materialized-view scoring pipeline Lookalike Studio emits
   (Naive-Bayes categorical weights + Gaussian continuous similarity),
-  gates on approval, submits via `narrative_workflows_create`, and
+  gates on approval, submits via `narrative_workflow_create`, and
   monitors the build to completion.
   Use when: "create a lookalike audience", "find more users like this
   segment", "expand my seed audience to 500k similar users", "score
@@ -22,7 +22,7 @@ compatibility: >-
   present, and paced status checks when not. Portable to
   any agentskills.io-compliant harness via the documented fallbacks.
 metadata:
-  version: 0.1.4
+  version: 0.2.0
   narrative:
     args:
       - name: "--seed"
@@ -105,11 +105,11 @@ metadata:
         - narrative_context_get
         - narrative_datasets_search
         - narrative_datasets_describe
-        - narrative_dataset_get_column_stats
+        - narrative_dataset_column_stats_get
         - narrative_attributes_search
         - narrative_nql_validate
         - narrative_data_planes_list
-        - narrative_workflows_create
+        - narrative_workflow_create
         - narrative_workflow_runs_list
         - narrative_jobs_search
         - narrative_jobs_describe
@@ -123,8 +123,8 @@ metadata:
       mcp-servers:
         - narrative-knowledge-base
       mcp-tools:
-        - narrative_context_search_companies
-        - narrative_context_set_company
+        - narrative_context_companies_list
+        - narrative_context_companies_search
         - search_narrative_i_o_knowledge_base
 ---
 
@@ -257,7 +257,7 @@ and apply it to both datasets:
 
 - **Population** → produces the model inputs: identity join keys plus
   categorical and continuous feature attributes (with cardinality
-  checked via `narrative_dataset_get_column_stats`).
+  checked via `narrative_dataset_column_stats_get`).
 - **Seed** → produces the seed identity join keys only.
 
 Then verify the **shared-identity requirement**: at least one join-key
@@ -387,7 +387,7 @@ Then branch:
 ### 8. Submit and monitor — mandatory once approved
 
 ```
-narrative_workflows_create(
+narrative_workflow_create(
   specification: '<the full YAML string>',
   data_plane_id: '<plane uuid>',
   trigger_immediately: <true unless --no-trigger>,

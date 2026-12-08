@@ -26,7 +26,7 @@ target attribute/property:
      returned.
    - Look at the distinct values of the source column. If the column
      has high cardinality, also pull
-     `narrative_dataset_get_column_stats(columns: ["<col>"])` for
+     `narrative_dataset_column_stats_get(columns: ["<col>"])` for
      `top_values`.
 
 2. **If every distinct source value matches an enum value exactly**
@@ -75,7 +75,7 @@ statistics usually list all of them.
 
 1. **Read the histogram of each column the expression reads.**
    ```
-   narrative_dataset_get_column_stats(
+   narrative_dataset_column_stats_get(
      dataset_id: <id>,
      columns: ["<col>"],
      include: ["histogram"],

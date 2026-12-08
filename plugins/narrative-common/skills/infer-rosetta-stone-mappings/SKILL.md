@@ -15,7 +15,7 @@ compatibility: >-
   structured-output schema. Needs read tools only. Portable to any
   agentskills.io-compliant harness.
 metadata:
-  version: 0.4.1
+  version: 0.5.0
   narrative:
     requires:
       skills:
@@ -24,7 +24,7 @@ metadata:
         - narrative-mcp
       mcp-tools:
         - narrative_datasets_describe
-        - narrative_dataset_get_column_stats
+        - narrative_dataset_column_stats_get
         - narrative_attributes_describe
         - narrative_attributes_search
         - narrative_nql_validate
@@ -94,7 +94,7 @@ narrative_datasets_describe(
 ```
 
 When a column's statistics are missing from the response, read them
-with `narrative_dataset_get_column_stats`. Use the sample and the
+with `narrative_dataset_column_stats_get`. Use the sample and the
 statistics that exist. Never request a new sample or a recalculation:
 those tools are refused, and each refused call costs a turn. When
 evidence is thin, lower the confidence instead.
@@ -302,7 +302,7 @@ shape:
 - **A tool call is refused.** Don't retry it and don't look for another
   way to make the change. Put the change in your answer.
 - **The dataset is wide.** Describe it once, then read statistics for
-  the columns you are mapping with `narrative_dataset_get_column_stats`
+  the columns you are mapping with `narrative_dataset_column_stats_get`
   rather than describing again.
 - **Nothing is mappable.** Answer with empty `proposals`, the existing
   mappings under `kept`, and every column under `unmapped`.

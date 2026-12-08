@@ -23,7 +23,7 @@ compatibility: >-
   Portable to any agentskills.io-compliant harness via the documented
   fallbacks.
 metadata:
-  version: 0.1.4
+  version: 0.2.0
   narrative:
     args:
       - name: "--dataset"
@@ -80,10 +80,10 @@ metadata:
       mcp-tools:
         - narrative_context_get
         - narrative_datasets_describe
-        - narrative_dataset_get_column_stats
-        - narrative_dataset_set_column_stats_config
-        - narrative_dataset_recalculate_statistics
-        - narrative_dataset_request_sample
+        - narrative_dataset_column_stats_get
+        - narrative_dataset_column_stats_config_update
+        - narrative_dataset_column_stats_recalculate
+        - narrative_dataset_sample_create
         - narrative_jobs_describe
     recommends:
       skills:
@@ -93,8 +93,8 @@ metadata:
       mcp-servers:
         - narrative-knowledge-base
       mcp-tools:
-        - narrative_context_search_companies
-        - narrative_context_set_company
+        - narrative_context_companies_list
+        - narrative_context_companies_search
         - narrative_access_rules_describe
         - narrative_nql_validate
         - narrative_nql_execute
@@ -158,7 +158,7 @@ three layers:
 This is **descriptive, not prescriptive** — it reports what's there.
 What to *do* about it (filter, map, buy enrichment) belongs to the
 caller. The only mutating call this skill makes is the gated tier-2
-`narrative_dataset_recalculate_statistics`.
+`narrative_dataset_column_stats_recalculate`.
 
 This skill is the shared profiling layer for `/generate-match-report`
 (id-type histograms), `/triage-pregraph-data` (base population), and
@@ -216,23 +216,30 @@ recalculation in Phase 3.
 ### 0. Pin the company / context
 
 Most Narrative work is scoped to a company. Before any dataset,
-attribute, or workflow call:
+attribute, or workflow call, check which company the tools act on:
 
 ```
-narrative_context_get  → check the active company
+narrative_context_get  → user, role, and the company tools act on
 ```
 
-If no company is set, or the user named a different one:
+It answers one of two ways:
 
-```
-narrative_context_search_companies(search_term: "<name>")
-narrative_context_set_company(companyId: <id>)
-```
+- **An active company.** Every call acts on that company: the session
+  is a Narrative API token, a user in one company, or a Narrative
+  Platform UI session. If the user named a different company, say this
+  session can't act on it rather than carrying on.
+- **"Chosen on each call."** The user is a global admin or belongs to
+  several companies. Ask which company to use (never guess), find its
+  id, and pass `company_id: <id>` on every call that acts on a company:
 
-`narrative_context_search_companies` is global-admin-only. Skip the
-search/set entirely if the user invoked the skill from a Narrative
-Platform UI session where the company is implicit
-(`narrative_context_get` returns one).
+  ```
+  narrative_context_companies_list                          → your companies and their ids
+  narrative_context_companies_search(search_term: "<name>") → any company by name (global admins only)
+  ```
+
+A call that needs `company_id` and doesn't get one fails with a
+message saying how to find it, so an error there means the id was
+left off, not that the company is wrong.
 
 ### 1. Resolve the target — mandatory
 
@@ -287,12 +294,12 @@ engine produces but isn't enabled or is stale: a missing histogram, a
 `value_count`, an `approx_count_distinct`, or stats older than the
 current snapshot. Do **not** hand-write NQL for anything in this tier.
 
-- `narrative_dataset_set_column_stats_config(...)` with the right
+- `narrative_dataset_column_stats_config_update(...)` with the right
   `enabled_stats` (only if a histogram / finer stat is needed),
-- `narrative_dataset_recalculate_statistics(dataset_id: <id>)`,
+- `narrative_dataset_column_stats_recalculate(dataset_id: <id>)`,
 - wait for the returned job (async; median ~5 min — `job_monitor` +
   `wait_for` where available, cadence in the ladder reference), then
-  re-read with `narrative_dataset_get_column_stats`.
+  re-read with `narrative_dataset_column_stats_get`.
 
 The recalc is the one mutating call — **gate it.** Unless `--allow-recalc`
 was passed, ask the user once before recalculating:

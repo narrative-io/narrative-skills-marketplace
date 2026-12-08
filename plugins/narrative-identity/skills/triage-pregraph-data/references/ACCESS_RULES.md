@@ -22,7 +22,7 @@ and to how the source is referenced in NQL.
 | Search | `narrative_datasets_search` | `narrative_access_rules_search` |
 | Describe | `narrative_datasets_describe` | `narrative_access_rules_describe` |
 | Describe `include` slots available | `metadata, schema, mappings, stats, sample, …` | `metadata, schema, mappings, nql, collaborators, pricing` (no `stats`, no `sample`) |
-| Column stats | `narrative_dataset_get_column_stats` | not directly available — derive via a small NQL aggregate if needed |
+| Column stats | `narrative_dataset_column_stats_get` | not directly available — derive via a small NQL aggregate if needed |
 | Sample rows | returned by `describe(include: ["sample"])` | fetch a `SELECT … LIMIT 50` via `/write-nql` if needed |
 
 ## NQL reference pattern

@@ -70,7 +70,7 @@ emails, our match rate is bad"):
 1. Pull the existing sample via
    `narrative_datasets_describe(dataset_ids: [<id>], include: ["sample"])`
    so you can see what the relevant column actually contains. Only
-   enqueue a fresh `narrative_dataset_request_sample` if the existing
+   enqueue a fresh `narrative_dataset_sample_create` if the existing
    sample is stale or missing.
 2. Generate a single revised expression.
 3. Validate it: wrap as a select and call `narrative_nql_validate(nql: ...)`.

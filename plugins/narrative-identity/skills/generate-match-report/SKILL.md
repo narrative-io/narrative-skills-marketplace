@@ -21,7 +21,7 @@ compatibility: >-
   present, and paced status checks when not. Portable to any agentskills.io-compliant
   harness via the documented fallbacks.
 metadata:
-  version: 0.7.4
+  version: 0.8.0
   narrative:
     args:
       - name: "--dataset"
@@ -72,11 +72,11 @@ metadata:
         - narrative_context_get
         - narrative_datasets_search
         - narrative_datasets_describe
-        - narrative_dataset_request_sample
+        - narrative_dataset_sample_create
         - narrative_jobs_describe
         - narrative_jobs_search
         - narrative_nql_validate
-        - narrative_workflows_create
+        - narrative_workflow_create
         - narrative_workflow_runs_list
     recommends:
       skills:
@@ -86,13 +86,12 @@ metadata:
       mcp-servers:
         - narrative-mcp
       mcp-tools:
-        - narrative_context_get_companies
-        - narrative_context_search_companies
-        - narrative_context_set_company
+        - narrative_context_companies_list
+        - narrative_context_companies_search
         - narrative_attributes_describe
         - narrative_attributes_search
         - narrative_nql_execute
-        - narrative_workflows_trigger
+        - narrative_workflow_trigger
 ---
 <!-- AUTO-GENERATED from SKILL.md.tmpl — do not edit directly -->
 <!-- Regenerate: bun run gen:skill-docs -->
@@ -218,23 +217,30 @@ heading, and the full surgery lives in
 ### Phase 1. Pin the company / context
 
 Most Narrative work is scoped to a company. Before any dataset,
-attribute, or workflow call:
+attribute, or workflow call, check which company the tools act on:
 
 ```
-narrative_context_get  → check the active company
+narrative_context_get  → user, role, and the company tools act on
 ```
 
-If no company is set, or the user named a different one:
+It answers one of two ways:
 
-```
-narrative_context_search_companies(search_term: "<name>")
-narrative_context_set_company(companyId: <id>)
-```
+- **An active company.** Every call acts on that company: the session
+  is a Narrative API token, a user in one company, or a Narrative
+  Platform UI session. If the user named a different company, say this
+  session can't act on it rather than carrying on.
+- **"Chosen on each call."** The user is a global admin or belongs to
+  several companies. Ask which company to use (never guess), find its
+  id, and pass `company_id: <id>` on every call that acts on a company:
 
-`narrative_context_search_companies` is global-admin-only. Skip the
-search/set entirely if the user invoked the skill from a Narrative
-Platform UI session where the company is implicit
-(`narrative_context_get` returns one).
+  ```
+  narrative_context_companies_list                          → your companies and their ids
+  narrative_context_companies_search(search_term: "<name>") → any company by name (global admins only)
+  ```
+
+A call that needs `company_id` and doesn't get one fails with a
+message saying how to find it, so an error there means the id was
+left off, not that the company is wrong.
 
 If the user names a different company than the one currently active,
 confirm before switching:
@@ -689,14 +695,14 @@ compute.
 
 ### Phase 7. Submit the workflow
 
-Call `narrative_workflows_create` with:
+Call `narrative_workflow_create` with:
 
 - `specification` = the substituted YAML
 - `data_plane_id` = the customer dataset's data plane UUID
 - `tags` = `["_nio_ci_match_report_workflow", "<RUN_SLUG_LOWER>"]`
 - `trigger_immediately` = `true`
 
-After `narrative_workflows_create` returns, capture both
+After `narrative_workflow_create` returns, capture both
 `workflowId` and `runId` (the latter is present when the call was
 made with `trigger_immediately=true`). Poll the run until terminal:
 
@@ -800,7 +806,7 @@ narrative_datasets_describe(
 ```
 
 (If you ever need to re-sample later — e.g., the user reruns the
-underlying datasets — call `narrative_dataset_request_sample` on
+underlying datasets — call `narrative_dataset_sample_create` on
 demand; the workflow only samples once at the end of a run.)
 
 Pull these `ATTRIBUTE_TYPE` rows from the sample for the summary:
@@ -911,15 +917,16 @@ so surface the false-positive trade-off.
 ### Dry-run preview
 
 User passes `--dry-run`. Render the YAML through Phase 6, print it,
-and exit without calling `narrative_workflows_create`. No validation
+and exit without calling `narrative_workflow_create`. No validation
 calls either — the user is inspecting the spec, not running it.
 
 ### Cross-company run
 
-The user belongs to multiple companies. Phase 1's `B)` branch
-switches the working company via `narrative_context_set_company`
-before any dataset lookup happens. All subsequent calls inherit the
-new company context.
+The user belongs to multiple companies. In Phase 1's `B)` branch,
+look up the company's id with `narrative_context_companies_list`
+before any dataset lookup happens, then pass it as `company_id` on
+every later call that acts on a company. Nothing carries the choice
+from one call to the next.
 
 ---
 

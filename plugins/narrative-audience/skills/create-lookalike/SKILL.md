@@ -5,7 +5,7 @@ description: |
   population dataset. Classifies Rosetta Stone attributes, generates
   the same materialized-view scoring pipeline Lookalike Studio emits
   (Naive-Bayes categorical weights + Gaussian continuous similarity),
-  gates on approval, submits via `narrative_workflows_create`, and
+  gates on approval, submits via `narrative_workflow_create`, and
   monitors the build to completion.
   Use when: "create a lookalike audience", "find more users like this
   segment", "expand my seed audience to 500k similar users", "score
@@ -22,7 +22,7 @@ compatibility: >-
   present, and paced status checks when not. Portable to
   any agentskills.io-compliant harness via the documented fallbacks.
 metadata:
-  version: 0.1.4
+  version: 0.2.0
   narrative:
     args:
       - name: "--seed"
@@ -105,11 +105,11 @@ metadata:
         - narrative_context_get
         - narrative_datasets_search
         - narrative_datasets_describe
-        - narrative_dataset_get_column_stats
+        - narrative_dataset_column_stats_get
         - narrative_attributes_search
         - narrative_nql_validate
         - narrative_data_planes_list
-        - narrative_workflows_create
+        - narrative_workflow_create
         - narrative_workflow_runs_list
         - narrative_jobs_search
         - narrative_jobs_describe
@@ -123,8 +123,8 @@ metadata:
       mcp-servers:
         - narrative-knowledge-base
       mcp-tools:
-        - narrative_context_search_companies
-        - narrative_context_set_company
+        - narrative_context_companies_list
+        - narrative_context_companies_search
         - search_narrative_i_o_knowledge_base
 ---
 <!-- AUTO-GENERATED from SKILL.md.tmpl — do not edit directly -->
@@ -242,23 +242,30 @@ before submission.
 ### 1. Pin the company / context
 
 Most Narrative work is scoped to a company. Before any dataset,
-attribute, or workflow call:
+attribute, or workflow call, check which company the tools act on:
 
 ```
-narrative_context_get  → check the active company
+narrative_context_get  → user, role, and the company tools act on
 ```
 
-If no company is set, or the user named a different one:
+It answers one of two ways:
 
-```
-narrative_context_search_companies(search_term: "<name>")
-narrative_context_set_company(companyId: <id>)
-```
+- **An active company.** Every call acts on that company: the session
+  is a Narrative API token, a user in one company, or a Narrative
+  Platform UI session. If the user named a different company, say this
+  session can't act on it rather than carrying on.
+- **"Chosen on each call."** The user is a global admin or belongs to
+  several companies. Ask which company to use (never guess), find its
+  id, and pass `company_id: <id>` on every call that acts on a company:
 
-`narrative_context_search_companies` is global-admin-only. Skip the
-search/set entirely if the user invoked the skill from a Narrative
-Platform UI session where the company is implicit
-(`narrative_context_get` returns one).
+  ```
+  narrative_context_companies_list                          → your companies and their ids
+  narrative_context_companies_search(search_term: "<name>") → any company by name (global admins only)
+  ```
+
+A call that needs `company_id` and doesn't get one fails with a
+message saying how to find it, so an error there means the id was
+left off, not that the company is wrong.
 
 ### 2. Resolve the seed and population datasets — mandatory
 
@@ -286,7 +293,7 @@ and apply it to both datasets:
 
 - **Population** → produces the model inputs: identity join keys plus
   categorical and continuous feature attributes (with cardinality
-  checked via `narrative_dataset_get_column_stats`).
+  checked via `narrative_dataset_column_stats_get`).
 - **Seed** → produces the seed identity join keys only.
 
 Then verify the **shared-identity requirement**: at least one join-key
@@ -464,7 +471,7 @@ Then branch:
 ### 8. Submit and monitor — mandatory once approved
 
 ```
-narrative_workflows_create(
+narrative_workflow_create(
   specification: '<the full YAML string>',
   data_plane_id: '<plane uuid>',
   trigger_immediately: <true unless --no-trigger>,
@@ -482,7 +489,7 @@ If `--no-trigger` was passed, report the workflow ID and how to
 trigger it later, then skip to phase 9's reporting of what *will*
 exist. Otherwise monitor the triggered run:
 
-After `narrative_workflows_create` returns, capture both
+After `narrative_workflow_create` returns, capture both
 `workflowId` and `runId` (the latter is present when the call was
 made with `trigger_immediately=true`). Poll the run until terminal:
 
