@@ -4,7 +4,7 @@ Step 4 of `SKILL.md` says "draft the YAML using the example as a
 base." Most happy-path invocations adapt the example as-is — the
 invariants below only matter when you deviate from an example or when
 the validator rejects the spec and you need to know why. Read this
-when something looks off in the spec or `narrative_workflows_create`
+when something looks off in the spec or `narrative_workflow_create`
 returns a 4xx.
 
 ## Version pinning
@@ -39,7 +39,7 @@ NQL goes inside `with.nql` as a single string. Wrap multi-line NQL
 in YAML's `|` block scalar — it preserves newlines without
 ambiguity. If you need a real NQL validation pass before submitting
 the workflow, call `narrative_nql_validate` (or hand off to
-`/write-nql`) — `narrative_workflows_create` checks the YAML shape
+`/write-nql`) — `narrative_workflow_create` checks the YAML shape
 and the task contract, but not the NQL semantics inside `nql:`
 fields end-to-end.
 

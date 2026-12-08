@@ -23,7 +23,7 @@ compatibility: >-
   Portable to any agentskills.io-compliant harness via the documented
   fallbacks.
 metadata:
-  version: 0.1.4
+  version: 0.2.0
   narrative:
     args:
       - name: "--dataset"
@@ -80,10 +80,10 @@ metadata:
       mcp-tools:
         - narrative_context_get
         - narrative_datasets_describe
-        - narrative_dataset_get_column_stats
-        - narrative_dataset_set_column_stats_config
-        - narrative_dataset_recalculate_statistics
-        - narrative_dataset_request_sample
+        - narrative_dataset_column_stats_get
+        - narrative_dataset_column_stats_config_update
+        - narrative_dataset_column_stats_recalculate
+        - narrative_dataset_sample_create
         - narrative_jobs_describe
     recommends:
       skills:
@@ -93,8 +93,8 @@ metadata:
       mcp-servers:
         - narrative-knowledge-base
       mcp-tools:
-        - narrative_context_search_companies
-        - narrative_context_set_company
+        - narrative_context_companies_list
+        - narrative_context_companies_search
         - narrative_access_rules_describe
         - narrative_nql_validate
         - narrative_nql_execute
@@ -146,7 +146,7 @@ three layers:
 This is **descriptive, not prescriptive** — it reports what's there.
 What to *do* about it (filter, map, buy enrichment) belongs to the
 caller. The only mutating call this skill makes is the gated tier-2
-`narrative_dataset_recalculate_statistics`.
+`narrative_dataset_column_stats_recalculate`.
 
 This skill is the shared profiling layer for `/generate-match-report`
 (id-type histograms), `/triage-pregraph-data` (base population), and
@@ -258,12 +258,12 @@ engine produces but isn't enabled or is stale: a missing histogram, a
 `value_count`, an `approx_count_distinct`, or stats older than the
 current snapshot. Do **not** hand-write NQL for anything in this tier.
 
-- `narrative_dataset_set_column_stats_config(...)` with the right
+- `narrative_dataset_column_stats_config_update(...)` with the right
   `enabled_stats` (only if a histogram / finer stat is needed),
-- `narrative_dataset_recalculate_statistics(dataset_id: <id>)`,
+- `narrative_dataset_column_stats_recalculate(dataset_id: <id>)`,
 - wait for the returned job (async; median ~5 min — `job_monitor` +
   `wait_for` where available, cadence in the ladder reference), then
-  re-read with `narrative_dataset_get_column_stats`.
+  re-read with `narrative_dataset_column_stats_get`.
 
 The recalc is the one mutating call — **gate it.** Unless `--allow-recalc`
 was passed, ask the user once before recalculating:

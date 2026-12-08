@@ -19,7 +19,7 @@ compatibility: >-
   references/HARNESS_FALLBACK.md). Runs on any agentskills.io-compliant
   harness.
 metadata:
-  version: 0.3.5
+  version: 0.4.0
   narrative:
     args:
       - name: "--dataset"
@@ -51,11 +51,11 @@ metadata:
         - narrative-mcp
       mcp-tools:
         - narrative_context_get
-        - narrative_context_search_companies
-        - narrative_context_set_company
+        - narrative_context_companies_list
+        - narrative_context_companies_search
         - narrative_datasets_search
         - narrative_datasets_describe
-        - narrative_dataset_get_column_stats
+        - narrative_dataset_column_stats_get
 ---
 
 # Design Analysis

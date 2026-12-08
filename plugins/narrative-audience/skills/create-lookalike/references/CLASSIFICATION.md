@@ -8,7 +8,7 @@ them mechanically and show the user the result for approval.
 ## Inputs
 
 For each dataset (`narrative_datasets_describe` with schema and
-mappings; `narrative_dataset_get_column_stats` for statistics):
+mappings; `narrative_dataset_column_stats_get` for statistics):
 
 - The dataset's **mapped Rosetta Stone fields** — the dot-notation
   paths under `_rosetta_stone.` that its attribute mappings expose

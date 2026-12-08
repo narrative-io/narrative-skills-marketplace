@@ -7,7 +7,7 @@ description: |
   output of `/generate-rosetta-stone-mappings`, normalizes the
   generator's snake_case to the workflow task's camelCase, re-validates
   every expression against the dataset's current schema, gates on
-  user approval, submits via `narrative_workflows_create`, polls the
+  user approval, submits via `narrative_workflow_create`, polls the
   triggered run, and reports per-mapping created / conflict / failed.
   Use when: "apply these mappings to dataset N", "create the
   Rosetta Stone mappings I just generated", "push the mappings I
@@ -22,7 +22,7 @@ compatibility: >-
   present, and paced status checks when not. Portable to any agentskills.io-compliant
   harness via the documented fallbacks.
 metadata:
-  version: 0.3.8
+  version: 0.4.0
   narrative:
     args:
       - name: "--dataset"
@@ -83,12 +83,12 @@ metadata:
         - narrative-mcp
       mcp-tools:
         - narrative_context_get
-        - narrative_context_search_companies
-        - narrative_context_set_company
+        - narrative_context_companies_list
+        - narrative_context_companies_search
         - narrative_datasets_describe
         - narrative_data_planes_list
         - narrative_nql_validate
-        - narrative_workflows_create
+        - narrative_workflow_create
         - narrative_workflow_runs_list
         - narrative_workflows_describe
     recommends:
@@ -218,23 +218,30 @@ before submission. Phase 10 (run polling) is gated on
 ### Phase 1. Pin the company / context — mandatory
 
 Most Narrative work is scoped to a company. Before any dataset,
-attribute, or workflow call:
+attribute, or workflow call, check which company the tools act on:
 
 ```
-narrative_context_get  → check the active company
+narrative_context_get  → user, role, and the company tools act on
 ```
 
-If no company is set, or the user named a different one:
+It answers one of two ways:
 
-```
-narrative_context_search_companies(search_term: "<name>")
-narrative_context_set_company(companyId: <id>)
-```
+- **An active company.** Every call acts on that company: the session
+  is a Narrative API token, a user in one company, or a Narrative
+  Platform UI session. If the user named a different company, say this
+  session can't act on it rather than carrying on.
+- **"Chosen on each call."** The user is a global admin or belongs to
+  several companies. Ask which company to use (never guess), find its
+  id, and pass `company_id: <id>` on every call that acts on a company:
 
-`narrative_context_search_companies` is global-admin-only. Skip the
-search/set entirely if the user invoked the skill from a Narrative
-Platform UI session where the company is implicit
-(`narrative_context_get` returns one).
+  ```
+  narrative_context_companies_list                          → your companies and their ids
+  narrative_context_companies_search(search_term: "<name>") → any company by name (global admins only)
+  ```
+
+A call that needs `company_id` and doesn't get one fails with a
+message saying how to find it, so an error there means the id was
+left off, not that the company is wrong.
 
 ### Phase 2. Acquire the mappings input — mandatory
 
@@ -431,7 +438,7 @@ Otherwise ask via `AskUserQuestion`:
 
 > "Submit and trigger this mapping workflow now?"
 >
-> - **Submit it** — create via `narrative_workflows_create` with the
+> - **Submit it** — create via `narrative_workflow_create` with the
 >   parameters shown.
 > - **Refine the list first** — drop or edit specific entries; I'll
 >   re-render.
@@ -443,7 +450,7 @@ Phase 3 with their edits. Never submit on an ambiguous answer.
 ### Phase 8. Submit — mandatory once approved
 
 ```
-narrative_workflows_create(
+narrative_workflow_create(
   specification: '<full YAML string>',
   data_plane_id: '<plane uuid from Phase 6>',
   trigger_immediately: <true unless --no-trigger>,
@@ -528,7 +535,7 @@ When the run reaches a terminal state, read the task output. For
 
 If `--no-trigger` was passed, skip this phase. Tell the user the
 workflow exists at `workflow_id` and they can trigger it via
-`narrative_workflows_trigger` when ready.
+`narrative_workflow_trigger` when ready.
 
 ### Phase 10. Report the outcome
 

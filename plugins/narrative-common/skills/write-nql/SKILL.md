@@ -18,7 +18,7 @@ compatibility: >-
   present, and paced status checks when not. Portable to any
   agentskills.io-compliant harness via the documented fallbacks.
 metadata:
-  version: 0.5.10
+  version: 0.6.0
   narrative:
     args:
       - name: "--run"
@@ -52,8 +52,8 @@ metadata:
         - narrative-mcp
       mcp-tools:
         - narrative_context_get
-        - narrative_context_search_companies
-        - narrative_context_set_company
+        - narrative_context_companies_list
+        - narrative_context_companies_search
         - narrative_datasets_search
         - narrative_datasets_describe
         - narrative_nql_validate
@@ -195,23 +195,30 @@ you suggest a query to the user. Step 8 (execution) is gated.
 ### 1. Pin the company / context
 
 Most Narrative work is scoped to a company. Before any dataset,
-attribute, or workflow call:
+attribute, or workflow call, check which company the tools act on:
 
 ```
-narrative_context_get  → check the active company
+narrative_context_get  → user, role, and the company tools act on
 ```
 
-If no company is set, or the user named a different one:
+It answers one of two ways:
 
-```
-narrative_context_search_companies(search_term: "<name>")
-narrative_context_set_company(companyId: <id>)
-```
+- **An active company.** Every call acts on that company: the session
+  is a Narrative API token, a user in one company, or a Narrative
+  Platform UI session. If the user named a different company, say this
+  session can't act on it rather than carrying on.
+- **"Chosen on each call."** The user is a global admin or belongs to
+  several companies. Ask which company to use (never guess), find its
+  id, and pass `company_id: <id>` on every call that acts on a company:
 
-`narrative_context_search_companies` is global-admin-only. Skip the
-search/set entirely if the user invoked the skill from a Narrative
-Platform UI session where the company is implicit
-(`narrative_context_get` returns one).
+  ```
+  narrative_context_companies_list                          → your companies and their ids
+  narrative_context_companies_search(search_term: "<name>") → any company by name (global admins only)
+  ```
+
+A call that needs `company_id` and doesn't get one fails with a
+message saying how to find it, so an error there means the id was
+left off, not that the company is wrong.
 
 ### 2. Frame the question
 
@@ -519,10 +526,6 @@ narrative_nql_execute(
 → ## NQL workflow <workflow-uuid>
   _run:_ <run-uuid>
 ```
-
-> The old name `narrative_nql_run` still resolves to this tool, but it
-> is no longer advertised in the tool list, and it used to hand back a
-> job id instead of the two ids above. Call `narrative_nql_execute`.
 
 ### Selecting `data_plane_id` — mandatory when it's not the company default
 

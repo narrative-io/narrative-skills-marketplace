@@ -15,7 +15,7 @@ compatibility: >-
   Requires the narrative-mcp MCP server. Portable to any
   agentskills.io-compliant harness.
 metadata:
-  version: 0.3.0
+  version: 0.4.0
   narrative:
     requires:
       skills:

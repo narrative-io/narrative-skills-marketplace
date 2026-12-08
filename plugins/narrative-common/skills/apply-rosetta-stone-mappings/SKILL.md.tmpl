@@ -7,7 +7,7 @@ description: |
   output of `/generate-rosetta-stone-mappings`, normalizes the
   generator's snake_case to the workflow task's camelCase, re-validates
   every expression against the dataset's current schema, gates on
-  user approval, submits via `narrative_workflows_create`, polls the
+  user approval, submits via `narrative_workflow_create`, polls the
   triggered run, and reports per-mapping created / conflict / failed.
   Use when: "apply these mappings to dataset N", "create the
   Rosetta Stone mappings I just generated", "push the mappings I
@@ -22,7 +22,7 @@ compatibility: >-
   present, and paced status checks when not. Portable to any agentskills.io-compliant
   harness via the documented fallbacks.
 metadata:
-  version: 0.3.8
+  version: 0.4.0
   narrative:
     args:
       - name: "--dataset"
@@ -83,12 +83,12 @@ metadata:
         - narrative-mcp
       mcp-tools:
         - narrative_context_get
-        - narrative_context_search_companies
-        - narrative_context_set_company
+        - narrative_context_companies_list
+        - narrative_context_companies_search
         - narrative_datasets_describe
         - narrative_data_planes_list
         - narrative_nql_validate
-        - narrative_workflows_create
+        - narrative_workflow_create
         - narrative_workflow_runs_list
         - narrative_workflows_describe
     recommends:
@@ -402,7 +402,7 @@ Otherwise ask via `AskUserQuestion`:
 
 > "Submit and trigger this mapping workflow now?"
 >
-> - **Submit it** — create via `narrative_workflows_create` with the
+> - **Submit it** — create via `narrative_workflow_create` with the
 >   parameters shown.
 > - **Refine the list first** — drop or edit specific entries; I'll
 >   re-render.
@@ -414,7 +414,7 @@ Phase 3 with their edits. Never submit on an ambiguous answer.
 ### Phase 8. Submit — mandatory once approved
 
 ```
-narrative_workflows_create(
+narrative_workflow_create(
   specification: '<full YAML string>',
   data_plane_id: '<plane uuid from Phase 6>',
   trigger_immediately: <true unless --no-trigger>,
@@ -449,7 +449,7 @@ When the run reaches a terminal state, read the task output. For
 
 If `--no-trigger` was passed, skip this phase. Tell the user the
 workflow exists at `workflow_id` and they can trigger it via
-`narrative_workflows_trigger` when ready.
+`narrative_workflow_trigger` when ready.
 
 ### Phase 10. Report the outcome
 

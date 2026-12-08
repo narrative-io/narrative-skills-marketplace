@@ -1,4 +1,4 @@
-After `narrative_workflows_create` returns, capture both
+After `narrative_workflow_create` returns, capture both
 `workflowId` and `runId` (the latter is present when the call was
 made with `trigger_immediately=true`). Poll the run until terminal:
 

@@ -7,7 +7,7 @@
 # Notes:
 #   - The `schedule:` block declares the cron expression. It is NOT
 #     activated automatically on create — pass `schedule_immediately:
-#     true` to `narrative_workflows_create` (or call the schedule
+#     true` to `narrative_workflow_create` (or call the schedule
 #     endpoint later) to turn it on.
 #   - Run the workflow manually at least once before scheduling, to
 #     confirm it succeeds before the cron starts firing on its own.
