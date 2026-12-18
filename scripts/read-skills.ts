@@ -136,6 +136,7 @@ export interface PluginManifest {
 export interface McpServerConfig {
   type?: string;
   url?: string;
+  oauth?: { scopes?: string };
   command?: string;
   args?: string[];
   env?: Record<string, string>;
