@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "narrative-audience",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "description": "Audience-building workflows backed by the narrative-mcp server — turning marketing briefs into filtered, materialized audience datasets and activating them to downstream advertising connectors.",
       "mcpServers": [
         "narrative-agent-gateway",
@@ -14,7 +14,7 @@
     },
     {
       "name": "narrative-common",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Common Narrative workflows backed by the narrative-mcp server — starting with Rosetta Stone attribute mapping generation, evaluation, and improvement.",
       "mcpServers": [
         "narrative-agent-gateway",
@@ -24,7 +24,7 @@
     },
     {
       "name": "narrative-identity",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Identity-graph workflows backed by the narrative-mcp server — pre-graph data-quality auditing, edge-quality analysis, and graph-build hygiene.",
       "mcpServers": [
         "narrative-agent-gateway",
