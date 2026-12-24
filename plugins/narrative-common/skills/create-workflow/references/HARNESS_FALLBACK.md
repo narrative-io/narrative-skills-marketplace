@@ -12,7 +12,7 @@ in the final summary and reduce confidence accordingly.
 
 ## `narrative-mcp` unavailable
 
-The skill cannot submit — `narrative_workflows_create` is the
+The skill cannot submit — `narrative_workflow_create` is the
 canonical (and only supported) submission path. Stop at step 6:
 render the YAML, explain it, and tell the user explicitly that
 submission is blocked until `narrative-mcp` is back. Offer to

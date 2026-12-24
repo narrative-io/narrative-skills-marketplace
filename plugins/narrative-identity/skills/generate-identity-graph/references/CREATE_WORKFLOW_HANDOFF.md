@@ -110,7 +110,7 @@ If the user did **not** name a plane, do not invent one here;
 3. Resolves the data plane (asks if not provided).
 4. Renders the YAML and explains it to the user.
 5. Gates submission on explicit user approval.
-6. Calls `narrative_workflows_create`.
+6. Calls `narrative_workflow_create`.
 7. Optionally triggers the first run.
 
 When `/create-workflow` returns, take its result — workflow ID,

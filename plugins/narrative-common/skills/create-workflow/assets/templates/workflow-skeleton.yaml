@@ -1,5 +1,5 @@
 # Minimum-viable workflow scaffold. Fill in the bracketed values, drop
-# the comment block, and validate with `narrative_workflows_create`.
+# the comment block, and validate with `narrative_workflow_create`.
 #
 # Required structure:
 #   document:   metadata (dsl, namespace, name, version)

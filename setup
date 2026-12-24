@@ -69,7 +69,7 @@ else
   # Bun is required only when there are .tmpl files to render. Without
   # it, fail loudly only if any .tmpl exists; otherwise the install
   # proceeds with whatever SKILL.md files are already committed.
-  if find "$SCRIPT_DIR/plugins" -name 'SKILL.md.tmpl' -print -quit | grep -q .; then
+  if [ -n "$(find "$SCRIPT_DIR/plugins" -name 'SKILL.md.tmpl' -print -quit)" ]; then
     echo "error: 'bun' is not on PATH but SKILL.md.tmpl templates exist." >&2
     echo "       Install Bun (https://bun.sh) or commit pre-rendered SKILL.md files." >&2
     exit 1

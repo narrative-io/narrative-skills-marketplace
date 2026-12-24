@@ -4,7 +4,7 @@ description: |
   Author and submit a Narrative workflow from a natural-language
   intent. Picks the closest example from `assets/examples/`, adapts
   it to the user's case, walks the YAML against the spec, resolves
-  the data plane, and submits via `narrative_workflows_create` only
+  the data plane, and submits via `narrative_workflow_create` only
   after the user has approved the rendered spec.
   Use when: "create a workflow that does X", "schedule a daily
   refresh of dataset Y", "wrap this NQL as a workflow", "build a
@@ -19,7 +19,7 @@ compatibility: >-
   server. Portable to any agentskills.io-compliant harness via the
   documented fallbacks.
 metadata:
-  version: 0.6.5
+  version: 0.7.0
   narrative:
     args:
       - name: "--spec"
@@ -50,7 +50,7 @@ metadata:
         required: false
         description: >-
           Render and display the full spec, the chosen data plane, and the
-          create-call parameters — but do NOT call narrative_workflows_create.
+          create-call parameters — but do NOT call narrative_workflow_create.
           Implies --show-spec.
       - name: "--show-spec"
         required: false
@@ -70,12 +70,12 @@ metadata:
         - narrative-mcp
       mcp-tools:
         - narrative_context_get
-        - narrative_context_search_companies
-        - narrative_context_set_company
+        - narrative_context_companies_list
+        - narrative_context_companies_search
         - narrative_data_planes_list
-        - narrative_workflows_create
+        - narrative_workflow_create
         - narrative_workflows_describe
-        - narrative_workflows_trigger
+        - narrative_workflow_trigger
         - narrative_workflow_runs_list
     recommends:
       skills:
@@ -139,12 +139,12 @@ normally.
 ## Overview
 
 Author a Narrative workflow from a natural-language intent and submit
-it via `narrative_workflows_create`. The flow is: pin company →
+it via `narrative_workflow_create`. The flow is: pin company →
 classify intent → pick the closest example → adapt → resolve data
 plane → render → gate on user approval → submit → optionally trigger
 and report the first run.
 
-The validate step is implicit: `narrative_workflows_create` parses
+The validate step is implicit: `narrative_workflow_create` parses
 and validates the YAML before it persists the workflow, so a 4xx
 response is the validator speaking. The skill must treat that as a
 hard failure and loop back to drafting — not retry blindly.
@@ -165,7 +165,7 @@ slash command. Parse them up front; never invent values.
 | `--trigger` | Pass `trigger_immediately: true` on create — fires one run as soon as the workflow is registered. |
 | `--schedule` | Pass `schedule_immediately: true` on create — activates the `schedule:` cron. Requires the spec to contain a `schedule:` block. |
 | `--tags <a,b,c>` | Comma-separated tags to attach to the workflow. |
-| `--dry-run` | Render and display the full spec, the chosen data plane, and the create-call parameters — but do NOT call `narrative_workflows_create`. Implies `--show-spec`. |
+| `--dry-run` | Render and display the full spec, the chosen data plane, and the create-call parameters — but do NOT call `narrative_workflow_create`. Implies `--show-spec`. |
 | `--show-spec` | Include the full rendered YAML in the approval preview. Off by default — most users only need the plain-English summary. |
 | Free-text tail | The user's intent (e.g., `/create-workflow daily refresh of active_users at midnight UTC`). |
 
@@ -208,23 +208,30 @@ or the workflow having an active schedule.
 ### 1. Pin the company / context
 
 Most Narrative work is scoped to a company. Before any dataset,
-attribute, or workflow call:
+attribute, or workflow call, check which company the tools act on:
 
 ```
-narrative_context_get  → check the active company
+narrative_context_get  → user, role, and the company tools act on
 ```
 
-If no company is set, or the user named a different one:
+It answers one of two ways:
 
-```
-narrative_context_search_companies(search_term: "<name>")
-narrative_context_set_company(companyId: <id>)
-```
+- **An active company.** Every call acts on that company: the session
+  is a Narrative API token, a user in one company, or a Narrative
+  Platform UI session. If the user named a different company, say this
+  session can't act on it rather than carrying on.
+- **"Chosen on each call."** The user is a global admin or belongs to
+  several companies. Ask which company to use (never guess), find its
+  id, and pass `company_id: <id>` on every call that acts on a company:
 
-`narrative_context_search_companies` is global-admin-only. Skip the
-search/set entirely if the user invoked the skill from a Narrative
-Platform UI session where the company is implicit
-(`narrative_context_get` returns one).
+  ```
+  narrative_context_companies_list                          → your companies and their ids
+  narrative_context_companies_search(search_term: "<name>") → any company by name (global admins only)
+  ```
+
+A call that needs `company_id` and doesn't get one fails with a
+message saying how to find it, so an error there means the id was
+left off, not that the company is wrong.
 
 ### 2. Classify the intent and pick a starting example — mandatory
 
@@ -344,12 +351,12 @@ Surface caveats up front, not in a post-script:
 Branch on how the skill was invoked:
 
 - **`--dry-run` was passed**: stop here. Print the rendered YAML and
-  the create-call parameters; do not call `narrative_workflows_create`.
+  the create-call parameters; do not call `narrative_workflow_create`.
 - **`--dry-run` was NOT passed**: ask with `AskUserQuestion`:
 
   > "Submit this workflow now?"
   >
-  > - **Submit it** — create it via `narrative_workflows_create` with
+  > - **Submit it** — create it via `narrative_workflow_create` with
   >   the parameters shown.
   > - **Refine it first** — tell me what to change; I'll redraft and
   >   re-show.
@@ -362,7 +369,7 @@ answer.
 ### 8. Submit — mandatory once approved
 
 ```
-narrative_workflows_create(
+narrative_workflow_create(
   specification: '<the full YAML string>',
   data_plane_id: '<plane uuid from step 5>',
   trigger_immediately: <bool — from --trigger or default false>,

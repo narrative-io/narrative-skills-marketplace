@@ -34,7 +34,7 @@ array; omit it for every column with stats (one call covers a
 200-column dataset):
 
 ```
-narrative_dataset_get_column_stats(
+narrative_dataset_column_stats_get(
   dataset_id: <id>,
   columns: ["<name>", "<name>"],   // omit for all columns
   include: ["basic_column_stats"]
@@ -45,7 +45,7 @@ If the bundled sample is too old to trust for shape inference, enqueue a
 fresh one (async — wait for the returned job):
 
 ```
-narrative_dataset_request_sample(dataset_id: <id>)
+narrative_dataset_sample_create(dataset_id: <id>)
 ```
 
 There is no `limit`; the platform decides sample size.
@@ -72,7 +72,7 @@ recalculating. For a Rosetta-Stone-mapped property — e.g. the id-type
 distribution `/generate-match-report` needs — the config is:
 
 ```
-narrative_dataset_set_column_stats_config(
+narrative_dataset_column_stats_config_update(
   dataset_id: <id>,
   configuration: {
     "rosetta_stone": {
@@ -98,7 +98,7 @@ If a histogram is all you need and the stats are otherwise fresh, you
 can also opt in per-read without reconfiguring:
 
 ```
-narrative_dataset_get_column_stats(
+narrative_dataset_column_stats_get(
   dataset_id: <id>,
   columns: ["<name>"],
   include: ["basic_column_stats", "histogram"],
@@ -109,13 +109,13 @@ narrative_dataset_get_column_stats(
 ### Recalculate (the one mutating call — gate it)
 
 ```
-narrative_dataset_recalculate_statistics(dataset_id: <id>)
+narrative_dataset_column_stats_recalculate(dataset_id: <id>)
 ```
 
 Async; returns a `recalculation_id` / job. **Gate this** behind the
 Phase 3 confirmation unless `--allow-recalc` was passed. Wait for the
 returned job to reach a terminal state, then re-read with
-`narrative_dataset_get_column_stats` and set
+`narrative_dataset_column_stats_get` and set
 `stats_freshness: "recalculated"` on the profile. Cadence:
 
 Narrative async work is slow: it rarely finishes in under ~30s, the

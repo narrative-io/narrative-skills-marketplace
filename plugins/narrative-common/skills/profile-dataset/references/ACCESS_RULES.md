@@ -11,7 +11,7 @@ are available.
 | --- | --- | --- |
 | Describe | `narrative_datasets_describe(dataset_ids: [<id>], include: ["metadata","schema","stats","sample"])` | `narrative_access_rules_describe(access_rule_ids: [<id>], include: ["metadata","schema","mappings","nql"])` |
 | `include` slots | `metadata, schema, mappings, stats, sample, …` | `metadata, schema, mappings, nql, collaborators, pricing` — **no `stats`, no `sample`** |
-| Column stats | `narrative_dataset_get_column_stats` | not available |
+| Column stats | `narrative_dataset_column_stats_get` | not available |
 | Stats config / recalculate | available | not available |
 | Sample rows | bundled in `describe(include: ["sample"])` | fetch via a `SELECT … LIMIT 50` through `/write-nql` |
 

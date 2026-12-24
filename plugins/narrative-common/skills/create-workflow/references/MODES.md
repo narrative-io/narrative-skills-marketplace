@@ -4,7 +4,7 @@ The intent → example router at step 2 of `SKILL.md` maps the user's
 free-text ask to a single starting example. This file expands that
 router into fuller per-recipe walkthroughs: which example(s) to
 combine, what to confirm with the user, and how to invoke
-`narrative_workflows_create`. Consult it when the one-line router
+`narrative_workflow_create`. Consult it when the one-line router
 hit doesn't tell you enough to draft confidently.
 
 ## Wrap-NQL — "Wrap this NQL as a recurring daily view refresh"

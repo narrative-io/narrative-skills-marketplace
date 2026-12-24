@@ -57,8 +57,8 @@ all depend on it. Recover by switching to a paste-driven flow:
    DDL with a global "not server-validated" warning.
 
 7. **Phase 8** cannot submit — `/create-workflow` is also
-   degraded because it depends on `narrative_workflows_create`. The
-   canonical submission path is the `narrative_workflows_create`
+   degraded because it depends on `narrative_workflow_create`. The
+   canonical submission path is the `narrative_workflow_create`
    MCP tool; with the MCP server down there is no other supported
    submission path from inside the skill.
 
@@ -69,7 +69,7 @@ all depend on it. Recover by switching to a paste-driven flow:
 
    - The YAML has NOT been server-validated; they will hit the
      validator only when it eventually runs through
-     `narrative_workflows_create`.
+     `narrative_workflow_create`.
    - To submit, they (or this skill) must re-invoke
      `/create-workflow --spec <paste>` once `narrative-mcp` is
      available again.

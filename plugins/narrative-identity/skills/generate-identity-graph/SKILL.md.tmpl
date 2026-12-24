@@ -20,7 +20,7 @@ compatibility: >-
   server. Portable to any agentskills.io-compliant harness via the
   documented fallbacks.
 metadata:
-  version: 0.4.7
+  version: 0.5.0
   # Strictly interactive — takes no command-line arguments. Every
   # load-bearing decision is elicited via AskUserQuestion; there is no
   # --auto / --yes / --non-interactive mode (see "Interaction mode").
@@ -42,8 +42,8 @@ metadata:
         - narrative-mcp
       mcp-tools:
         - narrative_context_get
-        - narrative_context_search_companies
-        - narrative_context_set_company
+        - narrative_context_companies_list
+        - narrative_context_companies_search
         - narrative_datasets_search
         - narrative_datasets_describe
     recommends:
@@ -161,7 +161,7 @@ wants them, draft and validate the edges-view DDL via `/write-nql`,
 then hand the collected inputs off to `/create-workflow` — which
 loads the canonical identity-graph example, substitutes every value
 this skill gathered, gates submission on user approval, and submits
-via `narrative_workflows_create`.
+via `narrative_workflow_create`.
 
 The workflow itself owns mapping application via
 `CreateRosettaStoneMappingsIfNotExist` tasks chained before the
@@ -537,7 +537,7 @@ Hold the returned NQL string as-is. Phase 8 will pass it through to
 `/create-workflow` owns the workflow-platform mechanics: loading the
 canonical identity-graph example, substituting every value this
 skill collected, resolving the data plane, rendering the YAML for
-user approval, submitting via `narrative_workflows_create`, and
+user approval, submitting via `narrative_workflow_create`, and
 (optionally) firing the first run. Do not render or submit the
 workflow inside this skill.
 
@@ -595,7 +595,7 @@ run_id and tell the user to poll with narrative_workflow_runs_list>
        <else if a schedule was activated, surface the next cron firing
        time in UTC>
        <else, tell the user the workflow is registered and can be
-       triggered manually via narrative_workflows_trigger>
+       triggered manually via narrative_workflow_trigger>
 ```
 
 If the user opted to spot-check edges before the graph job runs, the

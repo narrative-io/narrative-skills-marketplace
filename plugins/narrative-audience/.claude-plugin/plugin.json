@@ -1,6 +1,6 @@
 {
   "name": "narrative-audience",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Audience-building workflows backed by the narrative-mcp server — turning marketing briefs into filtered, materialized audience datasets and activating them to downstream advertising connectors.",
   "author": {
     "name": "Narrative I/O"
@@ -8,7 +8,10 @@
   "mcpServers": {
     "narrative-mcp": {
       "type": "http",
-      "url": "https://mcp.narrative.io/mcp"
+      "url": "https://mcp.narrative.io/mcp",
+      "oauth": {
+        "scopes": "openid"
+      }
     },
     "narrative-knowledge-base": {
       "type": "http",

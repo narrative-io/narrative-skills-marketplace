@@ -27,7 +27,7 @@ or `DELETE` unless the user has clearly opted in.
 ## `datasetName` casing or invalid characters
 
 Names must match `^[A-Za-z0-9_]{1,256}$`. Reject any name with
-hyphens, spaces, or quotes before drafting — `narrative_workflows_create`
+hyphens, spaces, or quotes before drafting — `narrative_workflow_create`
 will, too.
 
 ## NQL inside the workflow references a dataset on a different plane

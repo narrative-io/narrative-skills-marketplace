@@ -21,7 +21,7 @@ compatibility: >-
   present, and paced status checks when not. Portable to any agentskills.io-compliant
   harness via the documented fallbacks.
 metadata:
-  version: 0.7.4
+  version: 0.8.0
   narrative:
     args:
       - name: "--dataset"
@@ -72,11 +72,11 @@ metadata:
         - narrative_context_get
         - narrative_datasets_search
         - narrative_datasets_describe
-        - narrative_dataset_request_sample
+        - narrative_dataset_sample_create
         - narrative_jobs_describe
         - narrative_jobs_search
         - narrative_nql_validate
-        - narrative_workflows_create
+        - narrative_workflow_create
         - narrative_workflow_runs_list
     recommends:
       skills:
@@ -86,13 +86,12 @@ metadata:
       mcp-servers:
         - narrative-mcp
       mcp-tools:
-        - narrative_context_get_companies
-        - narrative_context_search_companies
-        - narrative_context_set_company
+        - narrative_context_companies_list
+        - narrative_context_companies_search
         - narrative_attributes_describe
         - narrative_attributes_search
         - narrative_nql_execute
-        - narrative_workflows_trigger
+        - narrative_workflow_trigger
 ---
 
 # /generate-match-report — Compare your data to a marketplace partner
@@ -644,7 +643,7 @@ waiting for the runner to fail.
 
 ### Phase 7. Submit the workflow
 
-Call `narrative_workflows_create` with:
+Call `narrative_workflow_create` with:
 
 - `specification` = the substituted YAML
 - `data_plane_id` = the customer dataset's data plane UUID
@@ -671,7 +670,7 @@ narrative_datasets_describe(
 ```
 
 (If you ever need to re-sample later — e.g., the user reruns the
-underlying datasets — call `narrative_dataset_request_sample` on
+underlying datasets — call `narrative_dataset_sample_create` on
 demand; the workflow only samples once at the end of a run.)
 
 Pull these `ATTRIBUTE_TYPE` rows from the sample for the summary:
@@ -756,15 +755,16 @@ so surface the false-positive trade-off.
 ### Dry-run preview
 
 User passes `--dry-run`. Render the YAML through Phase 6, print it,
-and exit without calling `narrative_workflows_create`. No validation
+and exit without calling `narrative_workflow_create`. No validation
 calls either — the user is inspecting the spec, not running it.
 
 ### Cross-company run
 
-The user belongs to multiple companies. Phase 1's `B)` branch
-switches the working company via `narrative_context_set_company`
-before any dataset lookup happens. All subsequent calls inherit the
-new company context.
+The user belongs to multiple companies. In Phase 1's `B)` branch,
+look up the company's id with `narrative_context_companies_list`
+before any dataset lookup happens, then pass it as `company_id` on
+every later call that acts on a company. Nothing carries the choice
+from one call to the next.
 
 ---
 

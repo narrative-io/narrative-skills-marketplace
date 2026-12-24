@@ -11,10 +11,6 @@ narrative_nql_execute(
   _run:_ <run-uuid>
 ```
 
-> The old name `narrative_nql_run` still resolves to this tool, but it
-> is no longer advertised in the tool list, and it used to hand back a
-> job id instead of the two ids above. Call `narrative_nql_execute`.
-
 ### Selecting `data_plane_id` — mandatory when it's not the company default
 
 NQL queries execute inside a single data plane and only see datasets

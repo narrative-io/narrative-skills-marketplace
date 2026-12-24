@@ -33,7 +33,11 @@ function ensureDir(p: string): void {
 }
 
 function format(config: McpConfig): string {
-  return `${JSON.stringify(config, null, 2)}\n`;
+  // `oauth` is a Claude Code setting, and other clients read these files.
+  const mcpServers = Object.fromEntries(
+    Object.entries(config.mcpServers).map(([name, { oauth: _oauth, ...server }]) => [name, server]),
+  );
+  return `${JSON.stringify({ mcpServers }, null, 2)}\n`;
 }
 
 function writeOrCheck(file: string, content: string): boolean {

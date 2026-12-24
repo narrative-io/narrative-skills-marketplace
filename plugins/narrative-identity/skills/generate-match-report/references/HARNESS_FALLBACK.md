@@ -21,14 +21,14 @@ Phase 3 normally delegates the `target_id_type` histogram read to
 inline against the customer dataset. First read the stats:
 
 ```
-narrative_dataset_get_column_stats(dataset_id=CUSTOMER_DATASET_ID)
+narrative_dataset_column_stats_get(dataset_id=CUSTOMER_DATASET_ID)
 ```
 
 If the histogram for `_rosetta_stone.graph_edge.target_id_type` is
 missing or stale, configure it, recalculate, poll, and re-read:
 
 ```
-narrative_dataset_set_column_stats_config(
+narrative_dataset_column_stats_config_update(
   dataset_id=CUSTOMER_DATASET_ID,
   configuration={
     "rosetta_stone": {
@@ -45,12 +45,12 @@ narrative_dataset_set_column_stats_config(
 )
 ```
 
-Then `narrative_dataset_recalculate_statistics(dataset_id=CUSTOMER_DATASET_ID)`,
+Then `narrative_dataset_column_stats_recalculate(dataset_id=CUSTOMER_DATASET_ID)`,
 poll the returned job with `narrative_jobs_describe` until it
 completes, re-fetch column stats, and read the histogram keys into
-`CUSTOMER_ID_TYPES`. This requires the `narrative_dataset_get_column_stats`,
-`narrative_dataset_set_column_stats_config`, and
-`narrative_dataset_recalculate_statistics` tools (declared by
+`CUSTOMER_ID_TYPES`. This requires the `narrative_dataset_column_stats_get`,
+`narrative_dataset_column_stats_config_update`, and
+`narrative_dataset_column_stats_recalculate` tools (declared by
 `/profile-dataset`, not by this skill).
 
 ## When the waiting tools are unavailable
